@@ -1,7 +1,7 @@
 const User = require("../models/user");
 const bcrypt = require("bcrypt"); // You'll need to install this
 
-exports.registerUser = async (req, res, next) => {
+exports.registerUser = async (req, res) => {
     try {
         const { name, email, password, phone } = req.body;
 
@@ -48,7 +48,7 @@ exports.registerUser = async (req, res, next) => {
 
 // login
 
-exports.loginUser = async (req, res, next) => {
+exports.loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
         

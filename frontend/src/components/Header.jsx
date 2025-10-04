@@ -55,7 +55,8 @@ const Header = () => {
                         <Link to="/about" className="text-gray-700 hover:text-teal-600 px-3 py-2 text-sm font-medium transition duration-150">About</Link>
                         <Link to="/services" className="text-gray-700 hover:text-teal-600 px-3 py-2 text-sm font-medium transition duration-150">Services</Link>
                         <Link to="/contact" className="text-gray-700 hover:text-teal-600 px-3 py-2 text-sm font-medium transition duration-150">Contact</Link>
-                    </nav>
+                        <Link to="/register" className="text-gray-700 hover:text-teal-600 px-3 py-2 text-sm font-medium transition duration-150">SignUp</Link>
+                    </nav>  
                 </div>
             </div>
 
