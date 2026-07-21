@@ -26,15 +26,13 @@ const extractTextFromFile = async (filePath, mimetype) => {
         let text = '';
 
         if (mimetype === 'application/pdf') {
-            console.log("file path: ", filePath);
-            const dataBuffer = await fs.readFileSync(filePath);
-            text = await pdf(dataBuffer).then(data => data.text);
-            // console.log(text);
+            const dataBuffer = await fs.promises.readFile(filePath); // FIXED
+            const data = await pdf(dataBuffer);
+            text = data.text;
         } else if (mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
             const result = await mammoth.extractRawText({ path: filePath });
             text = result.value;
-        }
-        else {
+        } else {
             throw new Error('Unsupported file type: ' + mimetype);
         }
 
@@ -69,7 +67,7 @@ const parseResumeData = (text) => {
     }
 
     // Extract skills
-    const skillsSection = text.match(/(?:skills|technologies|technical skills)[\s\S]*?(?=\n\n|\n[A-Z]|$)/i);
+    const skillsSection = text.match(/(?:Skills|skills|technologies|technical skills|TECHNICAL STRENGTH )[\s\S]*?(?=\n\n|\n[A-Z]|$)/i);
     if (skillsSection) {
         const skillsText = skillsSection[0];
         const skills = skillsText.match(/\b(?:JavaScript|Python|Java|React|Node\.js|HTML|CSS|SQL|MongoDB|Express|Angular|Vue|Docker|AWS|Git)\b/gi);
@@ -81,6 +79,7 @@ const parseResumeData = (text) => {
 };
 
 exports.uploadResume = async (req, res) => {
+    console.log("this function was called");
     try {
         console.log("backend called for upload");
         if (!req.file) {
@@ -176,7 +175,7 @@ exports.startInterview = async (req, res) => {
 
         // Store session
         interviewSessions.set(sessionId, session);
-
+        
         // Return first question
         const firstQuestion = allQuestions[0];
 
@@ -308,12 +307,13 @@ exports.submitAnswer = async (req, res) => {
             success: true,
             message: 'Answer submitted successfully',
             data: {
-                sessionId,
-                question: nextQuestion,
-                questionNumber: session.currentQuestionIndex + 1,
-                totalQuestions: session.questions.length,
-                questionStartTime: new Date(),
-                status: session.status
+            sessionId,
+            question: nextQuestion,
+            questionNumber: session.currentQuestionIndex + 1,
+            totalQuestions: session.questions.length,
+            timeLimit: nextQuestion.timeLimit,
+            questionStartTime: Math.floor(Date.now() / 1000),
+            status: session.status
             }
         });
 

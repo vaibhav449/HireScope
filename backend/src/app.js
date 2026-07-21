@@ -8,15 +8,18 @@ const PORT = process.env.PORT || 3000;
 // routes requiring
 const authRoutes=require("./routes/authRoutes");
 const testRoutes=require("./routes/testRoutes");
+const adminRoutes = require("./routes/admin"); 
 // Middleware
 app.use(cors({
-  origin: 'http://127.0.0.1:5173'
+  origin: '*'
 }));
 app.use(express.json());
 
 // routing
 app.use('/api/auth',authRoutes);
 app.use('/api/test',testRoutes);
+app.use("/admin", adminRoutes); // Add this line
+
 // Sample route
 app.get('/', (req, res) => {
   res.send('Hello World from Express!');

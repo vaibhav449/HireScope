@@ -179,7 +179,7 @@ const InterviewPage = () => {
                     setCurrentStep(4);
                 } else {
                     // Move to next question
-                    setCurrentQuestion(response.data.question.question);
+                    setCurrentQuestion(response.data.question);
                     setQuestionNumber(response.data.questionNumber);
                     setTimeLimit(response.data.question.timeLimit);
                     setTimeLeft(response.data.question.timeLimit);

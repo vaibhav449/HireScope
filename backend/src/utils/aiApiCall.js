@@ -6,8 +6,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Candidate models to try (update these with the output of ListModels for your key)
 const CANDIDATE_MODELS = [
-  "gemini-2.5-flash",
   "gemini-2.5-pro",
+  "gemini-2.5-flash",
   "gemini-1.5-pro",
   "gemini-pro"
 ];
@@ -40,9 +40,8 @@ async function callModelsWithPrompt(prompt) {
   throw new Error("All candidate models failed or are not available for this API key.");
 }
 
-exports.generateInterviewQuestions = async (profile) => {
-  const createPrompt = (prof) => {
-    return `Based on this candidate profile:
+const createPrompt = (prof) => {
+  return `Based on this candidate profile:
 Skills: ${prof.skills && Array.isArray(prof.skills) ? prof.skills.join(", ") : "MERN STACK"}
 Experience: ${prof.experience || "Undergraduate"}
 Education: ${prof.education || "Bachelor of technology"}
@@ -59,7 +58,8 @@ Return ONLY a raw JSON array of objects (no markdown, no backticks). Each object
 
 Example format:
 [{"question":"...", "difficulty":"Easy", "timeLimit":20}, ...]`;
-  };
+};
+exports.generateInterviewQuestions = async (profile) => {
 
   try {
     const prompt = createPrompt(profile);
@@ -111,18 +111,17 @@ Example format:
   }
 };
 
-exports.generateInterviewSummary = async (interviewResults) => {
-  const createSummaryPrompt = (results) => {
-    const questionsAndAnswers = results
-      .map((item) => {
-        return `Question ${item.questionIndex + 1} (${item.question.difficulty}): ${item.question.question}
+const createSummaryPrompt = (results) => {
+  const questionsAndAnswers = results
+    .map((item) => {
+      return `Question ${item.questionIndex + 1} (${item.question.difficulty}): ${item.question.question}
 Answer: ${item.answer || "No answer provided"}
 Time Taken: ${item.timeTaken ? `${item.timeTaken} seconds` : "N/A"}
 Time Limit: ${item.question.timeLimit} seconds`;
-      })
-      .join("\n\n");
+    })
+    .join("\n\n");
 
-    return `Based on the following interview responses, generate a comprehensive summary:
+  return `Based on the following interview responses, generate a comprehensive summary:
 
 ${questionsAndAnswers}
 
@@ -134,7 +133,9 @@ Provide a detailed analysis including:
 5. Problem-solving approach
 
 Return the summary in a clear, professional format suitable for interview feedback.`;
-  };
+};
+
+exports.generateInterviewSummary = async (interviewResults) => {
 
   try {
     const prompt = createSummaryPrompt(interviewResults);
@@ -149,18 +150,17 @@ Return the summary in a clear, professional format suitable for interview feedba
   }
 };
 
-exports.generateInterviewScore = async (interviewResults) => {
-  const createScorePrompt = (results) => {
-    const questionsAndAnswers = results
-      .map((item) => {
-        return `Question ${item.questionIndex + 1} (${item.question.difficulty}): ${item.question.question}
+const createScorePrompt = (results) => {
+  const questionsAndAnswers = results
+    .map((item) => {
+      return `Question ${item.questionIndex + 1} (${item.question.difficulty}): ${item.question.question}
 Answer: ${item.answer || "No answer provided"}
 Time Taken: ${item.timeTaken ? `${item.timeTaken} seconds` : "N/A"}
 Time Limit: ${item.question.timeLimit} seconds`;
-      })
-      .join("\n\n");
+    })
+    .join("\n\n");
 
-    return `Based on the following interview responses, generate a numerical score from 0-100:
+  return `Based on the following interview responses, generate a numerical score from 0-100:
 
 ${questionsAndAnswers}
 
@@ -173,7 +173,8 @@ Consider the following factors when scoring:
 
 Return ONLY a JSON object in this exact format (no markdown, no backticks):
 {"score": [numerical value between 0-100], "rationale": "[brief explanation]"}`;
-  };
+};
+exports.generateInterviewScore = async (interviewResults) => {
 
   try {
     const prompt = createScorePrompt(interviewResults);
